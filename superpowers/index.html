@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Superpowers · 七环流程 — 给 AI 装上工程纪律</title>
+<meta name="description" content="324k★ 的头牌 AI 编程方法论深度拆解：brainstorm → worktree → 写计划 → subagent 开发 → TDD → 代码审查 → 收尾分支">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --bg:#0B0E14;
+  --bg2:#0D111C;
+  --panel:#10151F;
+  --panel2:#141B29;
+  --line:#1F2A3C;
+  --grid:rgba(89,194,255,.045);
+  --amber:#F5B041;
+  --amber-dim:rgba(245,176,65,.14);
+  --green:#3DDC84;
+  --green-dim:rgba(61,220,132,.12);
+  --cyan:#59C2FF;
+  --cyan-dim:rgba(89,194,255,.10);
+  --red:#FF6B6B;
+  --red-dim:rgba(255,107,107,.12);
+  --text:#E8EEF6;
+  --muted:#96A3B5;
+  --faint:#5E6C80;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:'Noto Sans SC',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --maxw:1180px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  overflow-x:hidden;
+}
+/* 蓝图网格背景 */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:44px 44px;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 90% 60% at 50% -10%,rgba(89,194,255,.07),transparent 60%),
+             radial-gradient(ellipse 60% 50% at 90% 110%,rgba(245,176,65,.05),transparent 60%);
+}
+::selection{background:var(--amber-dim);color:var(--amber)}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ============ 顶部进度条 ============ */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;
+  background:linear-gradient(90deg,var(--cyan),var(--amber));z-index:100;transition:width .1s linear}
+
+/* ============ 侧边导航 ============ */
+#side-nav{position:fixed;left:26px;top:50%;transform:translateY(-50%);z-index:50;display:none}
+@media(min-width:1360px){#side-nav{display:block}}
+#side-nav a{display:flex;align-items:center;gap:10px;padding:7px 0;color:var(--faint);
+  font-family:var(--mono);font-size:12px;letter-spacing:.04em;transition:color .25s}
+#side-nav a .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none;transition:all .25s}
+#side-nav a .lbl{opacity:0;transform:translateX(-6px);transition:all .25s}
+#side-nav:hover a .lbl,#side-nav a.active .lbl{opacity:1;transform:none}
+#side-nav a.active{color:var(--amber)}
+#side-nav a.active .dot{background:var(--amber);box-shadow:0 0 10px rgba(245,176,65,.7)}
+
+/* ============ 布局 ============ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+/* ============ HERO ============ */
+header.hero{padding:108px 0 64px;position:relative}
+.hero-tags{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.chip{font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:5px 14px;background:rgba(16,21,31,.6)}
+.chip b{color:var(--amber);font-weight:700}
+.hero h1{font-size:clamp(38px,6vw,66px);font-weight:900;line-height:1.16;letter-spacing:-.01em}
+.hero h1 .en{font-family:var(--mono);color:var(--cyan);font-weight:800}
+.hero h1 .hl{color:var(--amber);position:relative;white-space:nowrap}
+.hero h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:.08em;height:.14em;
+  background:linear-gradient(90deg,var(--amber),transparent);opacity:.35;border-radius:2px}
+.hero .sub{margin-top:22px;font-size:18px;color:var(--muted);max-width:760px}
+.hero .soul{margin-top:30px;padding:20px 26px;border-left:3px solid var(--amber);
+  background:linear-gradient(90deg,var(--amber-dim),transparent 75%);
+  border-radius:0 10px 10px 0;font-size:17.5px;font-weight:700}
+.hero .soul .k{font-family:var(--mono);color:var(--faint);font-size:12px;display:block;margin-bottom:6px;letter-spacing:.14em}
+.hero-meta{margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--faint);display:flex;gap:22px;flex-wrap:wrap}
+.hero-meta span b{color:var(--green);font-weight:700}
+
+/* ============ 管线总览 ============ */
+.pipeline{margin:56px 0 10px;background:linear-gradient(180deg,rgba(16,21,31,.85),rgba(13,17,28,.85));
+  border:1px solid var(--line);border-radius:16px;padding:30px 18px 14px;backdrop-filter:blur(4px)}
+.pipeline svg{width:100%;height:auto;display:block}
+.pipeline .cap{text-align:center;font-family:var(--mono);font-size:12px;color:var(--faint);
+  padding:14px 0 8px;letter-spacing:.1em}
+
+/* ============ 章节骨架 ============ */
+section.step{padding:92px 0 30px;border-top:1px dashed var(--line);scroll-margin-top:40px}
+.step-head{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;margin-bottom:8px}
+.step-no{font-family:var(--mono);font-size:64px;font-weight:800;line-height:1;
+  color:transparent;-webkit-text-stroke:1.5px var(--amber);opacity:.9;flex:none}
+.step-name h2{font-size:30px;font-weight:900;letter-spacing:.01em}
+.step-name .en{font-family:var(--mono);font-size:13.5px;color:var(--cyan);letter-spacing:.06em;margin-top:4px;display:block}
+.step-name .tagline{color:var(--muted);font-size:15px;margin-top:6px}
+.step-body{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:start;margin-top:34px}
+section.step:nth-of-type(even) .step-body{grid-template-columns:.95fr 1.05fr}
+section.step:nth-of-type(even) .step-fig{order:-1}
+@media(max-width:860px){.step-body,section.step:nth-of-type(even) .step-body{grid-template-columns:1fr}
+  section.step:nth-of-type(even) .step-fig{order:0}}
+
+/* 插图面板 */
+.step-fig{background:linear-gradient(160deg,rgba(89,194,255,.05),rgba(16,21,31,.4));
+  border:1px solid var(--line);border-radius:14px;padding:26px;position:relative;overflow:hidden}
+.step-fig svg{width:100%;height:auto;display:block}
+.step-fig .fig-cap{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:14px;
+  text-align:center;letter-spacing:.08em}
+.step-fig::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.5;pointer-events:none}
+
+/* 要点 */
+ul.pts{list-style:none;display:grid;gap:13px}
+ul.pts li{padding-left:26px;position:relative;color:var(--text)}
+ul.pts li::before{content:"▸";position:absolute;left:2px;color:var(--amber);font-family:var(--mono)}
+ul.pts li b{color:var(--amber)}
+ul.pts li .m{font-family:var(--mono);font-size:13px;color:var(--cyan);background:var(--cyan-dim);
+  padding:1px 7px;border-radius:5px;white-space:nowrap}
+
+/* 引文块 */
+.gate{margin-top:26px;border:1px solid rgba(245,176,65,.4);border-radius:12px;
+  background:linear-gradient(180deg,var(--amber-dim),rgba(245,176,65,.04));padding:20px 24px;position:relative}
+.gate .g-tag{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.18em;
+  color:var(--bg);background:var(--amber);display:inline-block;padding:3px 10px;border-radius:4px;margin-bottom:12px}
+.gate p{font-size:15.5px;font-weight:600;line-height:1.8}
+.gate p b{color:var(--amber)}
+.gate.src{border-color:rgba(255,107,107,.45);background:linear-gradient(180deg,var(--red-dim),rgba(255,107,107,.04))}
+.gate.src .g-tag{background:var(--red)}
+.gate.src p b{color:var(--red)}
+
+/* 任务单卡片 */
+.task-card{margin-top:26px;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  background:var(--bg2);font-family:var(--mono);font-size:13px}
+.task-card .tc-head{display:flex;gap:10px;align-items:center;padding:11px 16px;
+  background:var(--panel2);border-bottom:1px solid var(--line);color:var(--muted);font-size:12px;letter-spacing:.06em}
+.task-card .tc-head .dots{display:flex;gap:6px}
+.task-card .tc-head .dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.task-card ol{list-style:none;counter-reset:tc;padding:14px 16px;display:grid;gap:8px}
+.task-card ol li{counter-increment:tc;display:flex;gap:12px;align-items:baseline;color:var(--muted)}
+.task-card ol li::before{content:counter(tc,decimal-leading-zero);color:var(--green);font-weight:700;font-size:12px;flex:none}
+.task-card ol li code{color:var(--text)}
+.task-card ol li .r{margin-left:auto;font-size:11px;letter-spacing:.05em}
+.task-card ol li .r.fail{color:var(--red)}
+.task-card ol li .r.pass{color:var(--green)}
+
+/* 双列小卡 */
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+@media(max-width:640px){.mini-grid{grid-template-columns:1fr}}
+.mini{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--panel)}
+.mini h4{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.mini h4 .ic{font-family:var(--mono);color:var(--cyan);font-size:12px}
+.mini p{font-size:13.5px;color:var(--muted);line-height:1.7}
+
+/* 对比表 */
+table.vs{width:100%;border-collapse:collapse;margin-top:26px;font-size:14px;
+  border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table.vs caption{caption-side:top;text-align:left;font-family:var(--mono);font-size:12px;
+  color:var(--faint);padding-bottom:10px;letter-spacing:.08em}
+table.vs th{font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:var(--cyan);
+  background:var(--panel2);padding:11px 16px;text-align:left;border-bottom:1px solid var(--line);font-weight:700}
+table.vs td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--muted);vertical-align:top}
+table.vs tr:last-child td{border-bottom:none}
+table.vs td:first-child{color:var(--text);font-weight:600}
+table.vs .good{color:var(--green)}
+table.vs .bad{color:var(--red)}
+
+/* ============ 哲学区 ============ */
+section.philosophy{padding:100px 0 40px;border-top:1px dashed var(--line);scroll-margin-top:40px}
+.phil-head{text-align:center;margin-bottom:46px}
+.phil-head h2{font-size:34px;font-weight:900}
+.phil-head .en{font-family:var(--mono);color:var(--cyan);font-size:13px;letter-spacing:.14em;display:block;margin-top:8px}
+.phil-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:760px){.phil-grid{grid-template-columns:1fr}}
+.phil{border:1px solid var(--line);border-radius:14px;padding:22px 24px;background:var(--panel);position:relative;overflow:hidden}
+.phil::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--green),transparent)}
+.phil .p-rule{font-weight:800;font-size:16.5px;display:flex;gap:10px;align-items:baseline}
+.phil .p-rule .n{font-family:var(--mono);color:var(--green);font-size:13px}
+.phil .p-fix{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.75}
+.phil .p-fix .t{font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:.14em;display:block;margin-bottom:5px}
+.insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+@media(max-width:860px){.insight-grid{grid-template-columns:1fr}}
+.insight{border:1px dashed rgba(89,194,255,.35);border-radius:14px;padding:20px 22px;background:var(--cyan-dim)}
+.insight h4{font-size:15.5px;font-weight:800;color:var(--cyan);margin-bottom:8px}
+.insight p{font-size:13.5px;color:var(--muted);line-height:1.75}
+
+/* ============ 页脚 ============ */
+footer{margin-top:90px;border-top:1px solid var(--line);padding:44px 0 60px;background:var(--bg2)}
+footer .fin{font-family:var(--mono);font-size:13.5px;color:var(--muted);max-width:820px;line-height:2}
+footer .fin b{color:var(--amber)}
+footer .links{margin-top:22px;display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px}
+footer .tiny{margin-top:20px;color:var(--faint);font-family:var(--mono);font-size:11.5px}
+
+/* ============ 动效 ============ */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav id="side-nav" aria-label="章节导航">
+  <a href="#step-1" data-step="1"><span class="dot"></span><span class="lbl">01 brainstorm</span></a>
+  <a href="#step-2" data-step="2"><span class="dot"></span><span class="lbl">02 worktree</span></a>
+  <a href="#step-3" data-step="3"><span class="dot"></span><span class="lbl">03 plan</span></a>
+  <a href="#step-4" data-step="4"><span class="dot"></span><span class="lbl">04 subagent</span></a>
+  <a href="#step-5" data-step="5"><span class="dot"></span><span class="lbl">05 TDD</span></a>
+  <a href="#step-6" data-step="6"><span class="dot"></span><span class="lbl">06 review</span></a>
+  <a href="#step-7" data-step="7"><span class="dot"></span><span class="lbl">07 finish</span></a>
+  <a href="#philosophy" data-step="p"><span class="dot"></span><span class="lbl">∴ 哲学</span></a>
+</nav>
+
+<header class="hero wrap">
+  <div class="hero-tags">
+    <span class="chip"><b>★ 324.3k</b> GitHub Stars</span>
+    <span class="chip">作者 Jesse Vincent（obra）</span>
+    <span class="chip">MIT 开源</span>
+    <span class="chip">兼容 Claude Code / Codex / Cursor / OpenCode 等 16+ 环境</span>
+  </div>
+  <h1>
+    <span class="en">SUPERPOWERS</span><br>
+    七环流程：<span class="hl">给聪明但没耐心的模型</span>装上工程纪律
+  </h1>
+  <p class="sub">
+    不是 prompt 合集，而是一套<strong>可组合的 skill 库 + 强制引导机制</strong>。
+    装进 agent 后，它自动接管整个开发流程 —— 把 20 年软件工程最佳实践，
+    翻译成 LLM 能严格执行的 markdown 流程。
+  </p>
+  <div class="soul">
+    <span class="k">THE SOUL OF THE SYSTEM</span>
+    AI 时代最大的提效，不是让模型更聪明，而是给它一套不厌其烦的流程纪律。
+  </div>
+  <div class="hero-meta">
+    <span>RESEARCH → <b>PLAN</b> → EXECUTE → REVIEW → SHIP</span>
+    <span>每环 = 一个 <b>SKILL.md</b> 文件</span>
+    <span>触发方式：<b>自动</b>（1% 适用即强制调用）</span>
+  </div>
+
+  <div class="pipeline" id="pipeline">
+    <svg viewBox="0 0 1040 176" role="img" aria-label="七环流程管线图" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#59C2FF"/>
+        </marker>
+        <linearGradient id="pgrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#F5B041"/>
+          <stop offset="1" stop-color="#3DDC84"/>
+        </linearGradient>
+      </defs>
+      <!-- 连接线 -->
+      <g stroke="#59C2FF" stroke-width="1.6" marker-end="url(#arr)">
+        <line x1="100" y1="62" x2="188" y2="62" stroke-dasharray="5 5" opacity=".7"/>
+        <line x1="250" y1="62" x2="338" y2="62" stroke-dasharray="5 5" opacity=".7"/>
+        <line x1="400" y1="62" x2="488" y2="62" stroke-dasharray="5 5" opacity=".7"/>
+        <line x1="550" y1="62" x2="638" y2="62" stroke-dasharray="5 5" opacity=".7"/>
+        <line x1="700" y1="62" x2="788" y2="62" stroke-dasharray="5 5" opacity=".7"/>
+        <line x1="850" y1="62" x2="938" y2="62" stroke-dasharray="5 5" opacity=".7"/>
+      </g>
+      <!-- 七个节点 -->
+      <g style="font-family:var(--mono)" text-anchor="middle">
+        <a href="#step-1">
+          <circle cx="70" cy="62" r="27" fill="rgba(245,176,65,.08)" stroke="#F5B041" stroke-width="1.8"/>
+          <text x="70" y="69" font-size="19" font-weight="800" fill="#F5B041">01</text>
+          <text x="70" y="112" style="font-family:var(--sans)" font-size="14" font-weight="700" fill="#E8EEF6">头脑风暴</text>
+          <text x="70" y="132" font-size="10.5" fill="#5E6C80">brainstorm</text>
+        </a>
+        <a href="#step-2">
+          <circle cx="220" cy="62" r="27" fill="rgba(245,176,65,.08)" stroke="#F5B041" stroke-width="1.8"/>
+          <text x="220" y="69" font-size="19" font-weight="800" fill="#F5B041">02</text>
+          <text x="220" y="112" style="font-family:var(--sans)" font-size="14" font-weight="700" fill="#E8EEF6">隔离实验场</text>
+          <text x="220" y="132" font-size="10.5" fill="#5E6C80">worktree</text>
+        </a>
+        <a href="#step-3">
+          <circle cx="370" cy="62" r="27" fill="rgba(245,176,65,.08)" stroke="#F5B041" stroke-width="1.8"/>
+          <text x="370" y="69" font-size="19" font-weight="800" fill="#F5B041">03</text>
+          <text x="370" y="112" style="font-family:var(--sans)" font-size="14" font-weight="700" fill="#E8EEF6">写计划</text>
+          <text x="370" y="132" font-size="10.5" fill="#5E6C80">plan</text>
+        </a>
+        <a href="#step-4">
+          <circle cx="520" cy="62" r="27" fill="rgba(89,194,255,.1)" stroke="#59C2FF" stroke-width="1.8"/>
+          <text x="520" y="69" font-size="19" font-weight="800" fill="#59C2FF">04</text>
+          <text x="520" y="112" style="font-family:var(--sans)" font-size="14" font-weight="700" fill="#E8EEF6">Subagent 开发</text>
+          <text x="520" y="132" font-size="10.5" fill="#5E6C80">subagent</text>
+        </a>
+        <a href="#step-5">
+          <circle cx="670" cy="62" r="27" fill="rgba(89,194,255,.1)" stroke="#59C2FF" stroke-width="1.8"/>
+          <text x="670" y="69" font-size="19" font-weight="800" fill="#59C2FF">05</text>
+          <text x="670" y="112" style="font-family:var(--sans)" font-size="14" font-weight="700" fill="#E8EEF6">测试驱动</text>
+          <text x="670" y="132" font-size="10.5" fill="#5E6C80">TDD</text>
+        </a>
+        <a href="#step-6">
+          <circle cx="820" cy="62" r="27" fill="rgba(89,194,255,.1)" stroke="#59C2FF" stroke-width="1.8"/>
+          <text x="820" y="69" font-size="19" font-weight="800" fill="#59C2FF">06</text>
+          <text x="820" y="112" style="font-family:var(--sans)" font-size="14" font-weight="700" fill="#E8EEF6">代码审查</text>
+          <text x="820" y="132" font-size="10.5" fill="#5E6C80">review</text>
+        </a>
+        <a href="#step-7">
+          <circle cx="970" cy="62" r="27" fill="rgba(61,220,132,.1)" stroke="#3DDC84" stroke-width="1.8"/>
+          <text x="970" y="69" font-size="19" font-weight="800" fill="#3DDC84">07</text>
+          <text x="970" y="112" style="font-family:var(--sans)" font-size="14" font-weight="700" fill="#E8EEF6">收尾分支</text>
+          <text x="970" y="132" font-size="10.5" fill="#5E6C80">finish</text>
+        </a>
+      </g>
+      <!-- 循环回路：06 → 04 打回重做 -->
+      <path d="M 820 90 C 820 160, 520 160, 520 92" fill="none" stroke="#FF6B6B" stroke-width="1.4"
+        stroke-dasharray="4 6" opacity=".65" marker-end="url(#arr)"/>
+      <text x="670" y="166" text-anchor="middle" style="font-family:var(--sans)" font-size="11.5" fill="#FF6B6B" opacity=".85">不合格 → 打回重做（循环直到通过）</text>
+    </svg>
+    <div class="cap">SEVEN-STEP PIPELINE · 七环总览 · 点击任意环节跳转详情</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="step" id="step-1"><div class="reveal">
+    <div class="step-head">
+      <div class="step-no">01</div>
+      <div class="step-name">
+        <h2>头脑风暴</h2>
+        <span class="en">BRAINSTORMING — 把想法拷打成设计</span>
+        <p class="tagline">意图不确定性在写代码前清零。想到哪说到哪的 vibe，在这里被采访成 spec。</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div>
+        <ul class="pts">
+          <li><b>一次只问一个问题</b> —— 尽量选择题，先摸清目的、约束、成功标准</li>
+          <li>必须提出 <b>2-3 个方案</b> + 权衡 + 你的推荐，不许直接锁定一条路</li>
+          <li>设计分节展示、<b>逐节确认</b>；YAGNI 铁律——砍掉一切非必要功能</li>
+          <li>产出物 <span class="m">docs/plans/YYYY-MM-DD-design.md</span> 提交进 git，人审过才开工</li>
+          <li>终点唯一：转调 <span class="m">writing-plans</span>，禁止跳去任何实现类 skill</li>
+        </ul>
+        <div class="gate">
+          <span class="g-tag">HARD-GATE</span>
+          <p>未经用户批准设计文档之前，<b>禁止写一行代码</b>——无论项目看起来多简单。<br>「太简单不需要设计」本身就是反模式。</p>
+        </div>
+      </div>
+      <div class="step-fig">
+        <svg viewBox="0 0 480 320" role="img" aria-label="采访到设计文档的流程" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#59C2FF"/>
+            </marker>
+          </defs>
+          <!-- 采访气泡 -->
+          <g style="font-family:var(--mono)" font-size="11.5">
+            <rect x="8" y="16" width="168" height="34" rx="10" fill="rgba(89,194,255,.1)" stroke="#59C2FF" stroke-width="1.4"/>
+            <text x="20" y="37" fill="#E8EEF6">Q1 · 要解决谁的什么问题？</text>
+            <rect x="26" y="60" width="168" height="34" rx="10" fill="rgba(16,21,31,.8)" stroke="#2A3548" stroke-width="1.2"/>
+            <text x="38" y="81" fill="#96A3B5">A · 小团队的周报工具</text>
+            <rect x="8" y="104" width="168" height="34" rx="10" fill="rgba(89,194,255,.1)" stroke="#59C2FF" stroke-width="1.4"/>
+            <text x="20" y="125" fill="#E8EEF6">Q2 · 方案 A / B / C ？</text>
+            <text x="8" y="160" fill="#5E6C80" font-size="10.5">一次只问一个问题 · 选择题优先</text>
+          </g>
+          <!-- 箭头 -->
+          <line x1="184" y1="98" x2="212" y2="98" stroke="#59C2FF" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#a1)"/>
+          <!-- HARD GATE -->
+          <g>
+            <rect x="216" y="42" width="62" height="112" rx="8" fill="rgba(245,176,65,.12)" stroke="#F5B041" stroke-width="1.6"/>
+            <circle cx="247" cy="88" r="15" fill="none" stroke="#F5B041" stroke-width="1.8"/>
+            <path d="M241,84 v-6 a6,6 0 0 1 12,0 v6" fill="none" stroke="#F5B041" stroke-width="1.8"/>
+            <line x1="247" y1="88" x2="247" y2="96" stroke="#F5B041" stroke-width="1.8"/>
+            <text x="247" y="172" text-anchor="middle" fill="#F5B041" font-size="10" font-weight="800" letter-spacing="2" style="font-family:var(--mono)">HARD GATE</text>
+          </g>
+          <line x1="286" y1="98" x2="314" y2="98" stroke="#59C2FF" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#a1)"/>
+          <!-- 设计文档 -->
+          <g>
+            <rect x="318" y="52" width="116" height="88" rx="8" fill="rgba(16,21,31,.85)" stroke="#59C2FF" stroke-width="1.5"/>
+            <path d="M412,52 h22 v18 z" fill="rgba(89,194,255,.25)" stroke="#59C2FF" stroke-width="1.2"/>
+            <line x1="332" y1="76" x2="404" y2="76" stroke="#2A3548" stroke-width="2"/>
+            <line x1="332" y1="92" x2="396" y2="92" stroke="#2A3548" stroke-width="2"/>
+            <line x1="332" y1="108" x2="388" y2="108" stroke="#2A3548" stroke-width="2"/>
+            <text x="376" y="158" text-anchor="middle" fill="#59C2FF" font-size="11" style="font-family:var(--mono)">design.md</text>
+            <text x="376" y="176" text-anchor="middle" fill="#5E6C80" font-size="10" style="font-family:var(--sans)">用户批准 ✓</text>
+          </g>
+          <line x1="376" y1="186" x2="376" y2="214" stroke="#3DDC84" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#a1)"/>
+          <rect x="308" y="218" width="136" height="34" rx="17" fill="rgba(61,220,132,.12)" stroke="#3DDC84" stroke-width="1.5"/>
+          <text x="376" y="240" text-anchor="middle" fill="#3DDC84" font-size="11.5" font-weight="700" style="font-family:var(--mono)">→ writing-plans</text>
+        </svg>
+        <div class="fig-cap">FIG.01 — 采访 → 门禁 → 设计文档 → 转入计划</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="step" id="step-2"><div class="reveal">
+    <div class="step-head">
+      <div class="step-no">02</div>
+      <div class="step-name">
+        <h2>隔离实验场</h2>
+        <span class="en">USING-GIT-WORKTREES — 独立工作区</span>
+        <p class="tagline">设计批准后自动建 worktree + 新分支，跑项目初始化，验证测试基线是绿的，才准开工。</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div>
+        <ul class="pts">
+          <li>自动创建 <b>独立 worktree</b> + 新分支，主工作区零污染</li>
+          <li>运行项目初始化脚本，环境就绪</li>
+          <li><b>验证测试基线是绿的</b> —— 带病基线上开工，后面每一步都无法归因</li>
+        </ul>
+        <div class="mini-grid">
+          <div class="mini"><h4><span class="ic">[A]</span> 主区永远干净</h4><p>实验失败不伤主干，随时可以切回来做别的事。</p></div>
+          <div class="mini"><h4><span class="ic">[B]</span> 并行流水线</h4><p>多个 agent 各占一个 worktree 同时开发互不干扰。</p></div>
+          <div class="mini"><h4><span class="ic">[C]</span> 失败一键丢弃</h4><p>整条分支 delete 即可，没有清理残留的心智负担。</p></div>
+          <div class="mini"><h4><span class="ic">[D]</span> 基线即锚点</h4><p>开工前的绿测试是后续所有「是不是我改坏的」判断依据。</p></div>
+        </div>
+      </div>
+      <div class="step-fig">
+        <svg viewBox="0 0 480 320" role="img" aria-label="git worktree 分叉图" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3DDC84"/>
+            </marker>
+          </defs>
+          <!-- main 线 -->
+          <line x1="30" y1="88" x2="450" y2="88" stroke="#2A3548" stroke-width="2"/>
+          <g fill="#0B0E14" stroke="#59C2FF" stroke-width="1.8">
+            <circle cx="60" cy="88" r="7"/><circle cx="140" cy="88" r="7"/>
+            <circle cx="220" cy="88" r="7"/><circle cx="310" cy="88" r="7"/>
+            <circle cx="400" cy="88" r="7"/><circle cx="446" cy="88" r="7"/>
+          </g>
+          <text x="448" y="66" text-anchor="end" fill="#5E6C80" font-size="11" style="font-family:var(--mono)">main</text>
+          <!-- feature 分支 -->
+          <path d="M220,88 C244,44 258,44 282,44 L440,44" fill="none" stroke="#F5B041" stroke-width="2"/>
+          <g fill="rgba(245,176,65,.15)" stroke="#F5B041" stroke-width="1.8">
+            <circle cx="282" cy="44" r="7"/><circle cx="345" cy="44" r="7"/><circle cx="415" cy="44" r="7"/>
+          </g>
+          <text x="440" y="26" text-anchor="end" fill="#F5B041" font-size="11" style="font-family:var(--mono)">feature/xxx</text>
+          <!-- 指向 worktree -->
+          <path d="M345,52 C345,86 345,110 345,140" fill="none" stroke="#3DDC84" stroke-width="1.4" stroke-dasharray="4 5" marker-end="url(#a2)"/>
+          <!-- worktree 盒子 -->
+          <g>
+            <rect x="240" y="144" width="212" height="118" rx="10" fill="rgba(61,220,132,.07)" stroke="#3DDC84" stroke-width="1.5"/>
+            <text x="256" y="170" fill="#3DDC84" font-size="11.5" font-weight="700" style="font-family:var(--mono)">$ git worktree add .wt-feat</text>
+            <text x="256" y="196" fill="#3DDC84" font-size="12" style="font-family:var(--mono)">tests ........... ✓ PASS</text>
+            <text x="256" y="216" fill="#3DDC84" font-size="12" style="font-family:var(--mono)">deps ....... ✓ ready</text>
+            <text x="256" y="244" fill="#96A3B5" font-size="12" style="font-family:var(--sans)">基线全绿，才允许进入写计划环节</text>
+          </g>
+        </svg>
+        <div class="fig-cap">FIG.02 — main 无损 · feature 分支隔离 · 基线验证</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="step" id="step-3"><div class="reveal">
+    <div class="step-head">
+      <div class="step-no">03</div>
+      <div class="step-name">
+        <h2>写计划</h2>
+        <span class="en">WRITING-PLANS — 傻瓜都能执行的任务单</span>
+        <p class="tagline">清晰到「一个热情但品味堪忧、毫无上下文、讨厌写测试的初级工程师」都能照做。</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div>
+        <ul class="pts">
+          <li>每个步骤 <b>2-5 分钟粒度</b>，一步一个动作，不许写「添加校验逻辑」这种含糊话</li>
+          <li>必须写明<b>精确文件路径与行号</b>（<span class="m">Modify: src/auth.py:123-145</span>），甚至内嵌完整代码</li>
+          <li>计划文档头部自带<b>给执行者的硬指令</b>——计划文件本身就是自解释的接力棒</li>
+          <li>计划保存到 <span class="m">docs/plans/</span>，频繁 commit</li>
+        </ul>
+        <div class="gate">
+          <span class="g-tag" style="background:var(--cyan)">WHY SO RIGID</span>
+          <p>写计划的过程，就是<b>消除歧义的过程</b>。<br>如果只有「心中有数的你」能执行，说明计划还没写完。</p>
+        </div>
+      </div>
+      <div class="step-fig">
+        <div class="task-card">
+          <div class="tc-head"><span class="dots"><i></i><i></i><i></i></span>PLAN.md · Task 3/17 · 每步 2-5 分钟</div>
+          <ol>
+            <li><code>写失败的测试</code><span class="r fail">RED</span></li>
+            <li><code>运行 pytest → 亲眼确认失败</code><span class="r fail">FAIL</span></li>
+            <li><code>写最小实现让它通过</code><span class="r pass">GREEN</span></li>
+            <li><code>再运行 → 确认通过</code><span class="r pass">PASS</span></li>
+            <li><code>git commit -m "feat: …"</code><span class="r pass">COMMIT</span></li>
+          </ol>
+        </div>
+        <div class="fig-cap" style="margin-top:16px">FIG.03 — 任务单实物：精确到命令与预期输出</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="step" id="step-4"><div class="reveal">
+    <div class="step-head">
+      <div class="step-no">04</div>
+      <div class="step-name">
+        <h2>Subagent 开发</h2>
+        <span class="en">SUBAGENT-DRIVEN-DEVELOPMENT — 核心引擎</span>
+        <p class="tagline">每任务全新 subagent + 双阶段评审。它能连续自治跑几小时不跑偏的秘密。</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div>
+        <ul class="pts">
+          <li><b>每个任务派一个全新 subagent</b>：实现 → 测试 → commit → 自审，可随时向主会话提问</li>
+          <li>双阶段评审：<b>先审「做没做对」</b>（spec 合规）<b>再审「做得好不好」</b>（代码质量）——顺序反了就是浪费</li>
+          <li>不合格即打回实现者修复，循环直到双审通过</li>
+          <li>主会话只保留「计划 + 每任务结论」——<b>上下文永不污染</b>，架构层面绕开 context rot</li>
+        </ul>
+        <table class="vs">
+          <caption>EXECUTION MODES · 两种合法执行模式（skill 决策树自动选择）</caption>
+          <tr><th></th><th>subagent-driven</th><th>executing-plans</th></tr>
+          <tr><td>执行方式</td><td class="good">每任务派新 subagent</td><td>当前会话内联执行</td></tr>
+          <tr><td>评审</td><td class="good">每任务双评审</td><td>最后整体审一次</td></tr>
+          <tr><td>代价</td><td>token 换质量与隔离</td><td class="good">最省</td></tr>
+          <tr><td>适用</td><td>任务独立 · 长期自治</td><td>任务耦合紧密</td></tr>
+        </table>
+      </div>
+      <div class="step-fig">
+        <svg viewBox="0 0 480 340" role="img" aria-label="subagent 双阶段评审循环" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#59C2FF"/>
+            </marker>
+            <marker id="a3r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#FF6B6B"/>
+            </marker>
+            <marker id="a3g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3DDC84"/>
+            </marker>
+          </defs>
+          <!-- 主会话 -->
+          <rect x="90" y="12" width="300" height="40" rx="10" fill="rgba(89,194,255,.1)" stroke="#59C2FF" stroke-width="1.6"/>
+          <text x="240" y="30" text-anchor="middle" fill="#59C2FF" font-size="12" font-weight="800" style="font-family:var(--mono)">主会话 · ORCHESTRATOR</text>
+          <text x="240" y="45" text-anchor="middle" fill="#96A3B5" font-size="10.5" style="font-family:var(--sans)">只保留计划与结论，过程留在子上下文</text>
+          <line x1="90" y1="52" x2="90" y2="100" stroke="#59C2FF" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#a3)"/>
+          <!-- 三个节点 -->
+          <g style="font-family:var(--sans)" text-anchor="middle">
+            <rect x="18" y="104" width="140" height="52" rx="10" fill="rgba(245,176,65,.1)" stroke="#F5B041" stroke-width="1.6"/>
+            <text x="88" y="126" fill="#F5B041" font-size="12.5" font-weight="800">Implementer</text>
+            <text x="88" y="144" fill="#96A3B5" font-size="10.5">实现·测试·commit·自审</text>
+            <rect x="170" y="104" width="140" height="52" rx="10" fill="rgba(89,194,255,.08)" stroke="#59C2FF" stroke-width="1.6"/>
+            <text x="240" y="126" fill="#59C2FF" font-size="12.5" font-weight="800">Spec 合规评审</text>
+            <text x="240" y="144" fill="#96A3B5" font-size="10.5">做没做对？</text>
+            <rect x="322" y="104" width="140" height="52" rx="10" fill="rgba(89,194,255,.08)" stroke="#59C2FF" stroke-width="1.6"/>
+            <text x="392" y="126" fill="#59C2FF" font-size="12.5" font-weight="800">代码质量评审</text>
+            <text x="392" y="144" fill="#96A3B5" font-size="10.5">做得好不好？</text>
+          </g>
+          <line x1="158" y1="130" x2="166" y2="130" stroke="#59C2FF" stroke-width="1.6" marker-end="url(#a3)"/>
+          <line x1="310" y1="130" x2="318" y2="130" stroke="#59C2FF" stroke-width="1.6" marker-end="url(#a3)"/>
+          <!-- 打回箭头 -->
+          <path d="M240,100 C240,64 140,64 92,100" fill="none" stroke="#FF6B6B" stroke-width="1.3" stroke-dasharray="4 5" marker-end="url(#a3r)"/>
+          <path d="M392,100 C392,52 150,52 92,100" fill="none" stroke="#FF6B6B" stroke-width="1.3" stroke-dasharray="4 5" marker-end="url(#a3r)"/>
+          <text x="252" y="66" fill="#FF6B6B" font-size="10.5" style="font-family:var(--sans)">不合格 → 打回修复</text>
+          <!-- 通过 -->
+          <line x1="392" y1="156" x2="392" y2="204" stroke="#3DDC84" stroke-width="1.4" marker-end="url(#a3g)"/>
+          <rect x="252" y="208" width="200" height="34" rx="17" fill="rgba(61,220,132,.12)" stroke="#3DDC84" stroke-width="1.5"/>
+          <text x="352" y="230" text-anchor="middle" fill="#3DDC84" font-size="12" font-weight="700" style="font-family:var(--sans)">✓ 双审通过 · 标记完成 · 下一任务</text>
+          <!-- 回路到下一个任务 -->
+          <path d="M252,225 C150,225 88,206 88,160" fill="none" stroke="#59C2FF" stroke-width="1.3" stroke-dasharray="4 5" marker-end="url(#a3)"/>
+          <text x="118" y="248" fill="#5E6C80" font-size="10.5" style="font-family:var(--sans)">循环，直到全部任务完成</text>
+          <!-- 最终 review -->
+          <line x1="240" y1="252" x2="240" y2="284" stroke="#3DDC84" stroke-width="1.4" marker-end="url(#a3g)"/>
+          <rect x="40" y="288" width="400" height="38" rx="10" fill="rgba(61,220,132,.08)" stroke="#3DDC84" stroke-width="1.5"/>
+          <text x="240" y="312" text-anchor="middle" fill="#3DDC84" font-size="12.5" font-weight="700" style="font-family:var(--sans)">全部完成 → 最终整体 Code Review → 收尾分支</text>
+        </svg>
+        <div class="fig-cap">FIG.04 — 每任务一个新 subagent，评审循环直到通过</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="step" id="step-5"><div class="reveal">
+    <div class="step-head">
+      <div class="step-no">05</div>
+      <div class="step-name">
+        <h2>测试驱动开发</h2>
+        <span class="en">TEST-DRIVEN-DEVELOPMENT — 铁律</span>
+        <p class="tagline">测试是唯一骗不了人的验收标准，对治 LLM 最危险的缺陷：自信地报告没验证过的成功。</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div>
+        <ul class="pts">
+          <li><span class="m" style="background:var(--red-dim);color:var(--red)">RED</span> 写测试，<b>亲眼看到它以预期的方式失败</b>——失败方式不对 = 测试本身有问题，重写</li>
+          <li><span class="m" style="background:var(--green-dim);color:var(--green)">GREEN</span> 写<b>最小实现</b>让它通过，不许提前优化</li>
+          <li><span class="m">REFACTOR</span> 保持绿色的前提下清理，每一步都停留在绿灯上</li>
+          <li>唯一豁免（<b>需人类确认</b>）：一次性原型、生成代码、纯配置</li>
+        </ul>
+        <div class="gate src">
+          <span class="g-tag">THE IRON LAW</span>
+          <p>没有失败的测试，就不许写生产代码。<br>先写了代码再补测试？<b>删掉</b>。不留作参考、不改改编译、不看它。<b>删就是删。</b></p>
+        </div>
+      </div>
+      <div class="step-fig">
+        <svg viewBox="0 0 480 320" role="img" aria-label="红绿重构循环" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#FF6B6B"/>
+            </marker>
+            <marker id="ag" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3DDC84"/>
+            </marker>
+            <marker id="ac" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#59C2FF"/>
+            </marker>
+          </defs>
+          <!-- 三段循环弧 -->
+          <path d="M 254 71 A 80 80 0 0 1 315 177" fill="none" stroke="#FF6B6B" stroke-width="14" stroke-linecap="round" marker-end="url(#ar)"/>
+          <path d="M 301 201 A 80 80 0 0 1 179 201" fill="none" stroke="#3DDC84" stroke-width="14" stroke-linecap="round" marker-end="url(#ag)"/>
+          <path d="M 165 177 A 80 80 0 0 1 206 71" fill="none" stroke="#59C2FF" stroke-width="14" stroke-linecap="round" marker-end="url(#ac)"/>
+          <text x="240" y="152" text-anchor="middle" fill="#F5B041" font-size="21" font-weight="800" style="font-family:var(--mono)">TDD</text>
+          <text x="240" y="174" text-anchor="middle" fill="#5E6C80" font-size="11" style="font-family:var(--sans)">铁律循环</text>
+          <g style="font-family:var(--sans)" text-anchor="middle">
+            <text x="332" y="62" fill="#FF6B6B" font-size="14" font-weight="800" style="font-family:var(--mono)">RED</text>
+            <text x="332" y="80" fill="#96A3B5" font-size="11.5">写失败测试</text>
+            <text x="240" y="252" fill="#3DDC84" font-size="14" font-weight="800" style="font-family:var(--mono)">GREEN</text>
+            <text x="240" y="270" fill="#96A3B5" font-size="11.5">最小实现通过</text>
+            <text x="124" y="62" fill="#59C2FF" font-size="14" font-weight="800" style="font-family:var(--mono)">REFACTOR</text>
+            <text x="124" y="80" fill="#96A3B5" font-size="11.5">保持绿色清理</text>
+          </g>
+          <text x="240" y="302" text-anchor="middle" fill="#5E6C80" font-size="10.5" style="font-family:var(--mono)">violating the letter = violating the spirit</text>
+        </svg>
+        <div class="fig-cap">FIG.05 — 「就这一次不写测试」的念头出现即停止</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="step" id="step-6"><div class="reveal">
+    <div class="step-head">
+      <div class="step-no">06</div>
+      <div class="step-name">
+        <h2>代码审查</h2>
+        <span class="en">REQUESTING / RECEIVING-CODE-REVIEW — 审查闭环</span>
+        <p class="tagline">任务之间强制触发审查。按严重度分级报告，Critical 问题阻塞流程，不许带病推进。</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div>
+        <ul class="pts">
+          <li>审查不是最后一次性走场，而是<b>每个任务之间强制触发</b></li>
+          <li>按<b>严重度分级</b>报告问题：<span class="m" style="background:var(--red-dim);color:var(--red)">CRITICAL</span> 阻塞，不许继续</li>
+          <li><b>receiving-code-review</b> 管「怎么接批评」：要求技术严谨性核查，<b>不许表演性认同</b>、不许盲目照改</li>
+          <li>这条同时约束 AI 和人——反馈要核实，不要讨好</li>
+        </ul>
+        <div class="gate">
+          <span class="g-tag" style="background:var(--cyan)">WHY IT MATTERS</span>
+          <p>评审者是一个<b>零包袱的新实例</b>——它不知道实现者怎么想的，<br>这正好避免「自己查自己」的确认偏误。</p>
+        </div>
+      </div>
+      <div class="step-fig">
+        <svg viewBox="0 0 480 320" role="img" aria-label="严重度分级" xmlns="http://www.w3.org/2000/svg">
+          <text x="24" y="34" fill="#5E6C80" font-size="11" letter-spacing="2" style="font-family:var(--mono)">SEVERITY · 审查报告按严重度分级</text>
+          <!-- CRITICAL -->
+          <g>
+            <rect x="24" y="56" width="432" height="58" rx="10" fill="rgba(255,107,107,.13)" stroke="#FF6B6B" stroke-width="1.6"/>
+            <text x="44" y="82" fill="#FF6B6B" font-size="14" font-weight="800" style="font-family:var(--mono)">⛔ CRITICAL</text>
+            <text x="44" y="102" fill="#96A3B5" font-size="11.5" style="font-family:var(--sans)">阻塞进度 · 修复前禁止进入下一个任务</text>
+            <text x="436" y="82" text-anchor="end" fill="#FF6B6B" font-size="12" font-weight="800" style="font-family:var(--mono)">BLOCKS →</text>
+          </g>
+          <!-- HIGH -->
+          <g>
+            <rect x="24" y="126" width="432" height="58" rx="10" fill="rgba(245,176,65,.11)" stroke="#F5B041" stroke-width="1.6"/>
+            <text x="44" y="152" fill="#F5B041" font-size="14" font-weight="800" style="font-family:var(--mono)">▲ HIGH</text>
+            <text x="44" y="172" fill="#96A3B5" font-size="11.5" style="font-family:var(--sans)">本任务内必须处理，处理完才可标记完成</text>
+          </g>
+          <!-- MEDIUM -->
+          <g>
+            <rect x="24" y="196" width="432" height="58" rx="10" fill="rgba(89,194,255,.09)" stroke="#59C2FF" stroke-width="1.6"/>
+            <text x="44" y="222" fill="#59C2FF" font-size="14" font-weight="800" style="font-family:var(--mono)">● MEDIUM / LOW</text>
+            <text x="44" y="242" fill="#96A3B5" font-size="11.5" style="font-family:var(--sans)">记录在案，可在收尾阶段统一清理</text>
+          </g>
+          <text x="240" y="292" text-anchor="middle" fill="#5E6C80" font-size="10.5" style="font-family:var(--sans)">不许表演性认同 · 不许盲目照改 · 先核实，再行动</text>
+        </svg>
+        <div class="fig-cap">FIG.06 — Critical 是硬闸门，不是建议</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="step" id="step-7"><div class="reveal">
+    <div class="step-head">
+      <div class="step-no">07</div>
+      <div class="step-name">
+        <h2>收尾分支</h2>
+        <span class="en">FINISHING-A-DEVELOPMENT-BRANCH — 有仪式感的收尾</span>
+        <p class="tagline">全量测试验证 → 四个出口供你选择 → 清理现场。没有「跑完就不管」的烂尾。</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div>
+        <ul class="pts">
+          <li>任务全部完成 → <b>全量测试最终验证</b>，不只跑改动的那几个</li>
+          <li>向人类呈现<b>四个出口</b>：合并 / 提 PR / 保留分支 / 丢弃</li>
+          <li>按选择执行，随后<b>清理 worktree</b>——不留悬空分支与残留目录</li>
+          <li>对应哲学：<b>证据 &gt; 声明</b>。收尾前用 verification-before-completion 复核一切</li>
+        </ul>
+        <div class="mini-grid">
+          <div class="mini"><h4><span class="ic">[1]</span> MERGE</h4><p>测试全绿、评审通过，直接合入主干。</p></div>
+          <div class="mini"><h4><span class="ic">[2]</span> PULL REQUEST</h4><p>团队协作场景，推送远端等人类审。</p></div>
+          <div class="mini"><h4><span class="ic">[3]</span> KEEP</h4><p>暂时保留分支，等待更大的决策。</p></div>
+          <div class="mini"><h4><span class="ic">[4]</span> DISCARD</h4><p>推倒重来也是合法出口——流程不绑架结果。</p></div>
+        </div>
+      </div>
+      <div class="step-fig">
+        <svg viewBox="0 0 480 320" role="img" aria-label="分支收尾四出口" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#3DDC84"/>
+            </marker>
+          </defs>
+          <!-- main -->
+          <line x1="24" y1="70" x2="456" y2="70" stroke="#2A3548" stroke-width="2"/>
+          <g fill="#0B0E14" stroke="#59C2FF" stroke-width="1.8">
+            <circle cx="60" cy="70" r="7"/><circle cx="440" cy="70" r="7"/>
+          </g>
+          <text x="452" y="48" text-anchor="end" fill="#5E6C80" font-size="11" style="font-family:var(--mono)">main</text>
+          <!-- feature 汇入 -->
+          <path d="M40,150 C120,150 180,110 240,90 C300,72 360,70 433,70" fill="none" stroke="#F5B041" stroke-width="2" marker-end="url(#a4)"/>
+          <g fill="rgba(245,176,65,.15)" stroke="#F5B041" stroke-width="1.8">
+            <circle cx="60" cy="150" r="7"/><circle cx="110" cy="150" r="7"/>
+          </g>
+          <text x="30" y="176" fill="#F5B041" font-size="11" style="font-family:var(--mono)">feature/xxx</text>
+          <text x="240" y="52" text-anchor="middle" fill="#3DDC84" font-size="11.5" style="font-family:var(--sans)">✓ 全量测试验证通过</text>
+          <!-- 四出口 -->
+          <g style="font-family:var(--mono)" text-anchor="middle" font-size="12" font-weight="700">
+            <rect x="30" y="212" width="96" height="40" rx="10" fill="rgba(61,220,132,.12)" stroke="#3DDC84" stroke-width="1.5"/>
+            <text x="78" y="237" fill="#3DDC84">MERGE</text>
+            <rect x="142" y="212" width="96" height="40" rx="10" fill="rgba(89,194,255,.1)" stroke="#59C2FF" stroke-width="1.5"/>
+            <text x="190" y="237" fill="#59C2FF">PR</text>
+            <rect x="254" y="212" width="96" height="40" rx="10" fill="rgba(245,176,65,.1)" stroke="#F5B041" stroke-width="1.5"/>
+            <text x="302" y="237" fill="#F5B041">KEEP</text>
+            <rect x="366" y="212" width="96" height="40" rx="10" fill="rgba(255,107,107,.1)" stroke="#FF6B6B" stroke-width="1.5"/>
+            <text x="414" y="237" fill="#FF6B6B">DISCARD</text>
+          </g>
+          <g stroke="#5E6C80" stroke-width="1.2" stroke-dasharray="3 4">
+            <line x1="78" y1="196" x2="78" y2="208"/>
+            <line x1="190" y1="196" x2="190" y2="208"/>
+            <line x1="302" y1="196" x2="302" y2="208"/>
+            <line x1="414" y1="196" x2="414" y2="208"/>
+          </g>
+          <line x1="240" y1="266" x2="240" y2="284" stroke="#3DDC84" stroke-width="1.4" marker-end="url(#a4)"/>
+          <text x="240" y="304" text-anchor="middle" fill="#3DDC84" font-size="12" style="font-family:var(--sans)">✓ 清理 worktree · 现场无残留</text>
+        </svg>
+        <div class="fig-cap">FIG.07 — 四个出口都是一等公民，选完必清场</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="philosophy" id="philosophy"><div class="reveal">
+    <div class="phil-head">
+      <h2>为什么这套东西有效</h2>
+      <span class="en">PHILOSOPHY — 每条哲学都精准踩在 LLM 的弱点上</span>
+    </div>
+    <div class="phil-grid">
+      <div class="phil">
+        <div class="p-rule"><span class="n">P1</span>Test-Driven Development · 永远先写测试</div>
+        <div class="p-fix"><span class="t">对治的模型缺陷</span>自信的幻觉：「我已经做完了」毫无价值，测试绿了才算数。</div>
+      </div>
+      <div class="phil">
+        <div class="p-rule"><span class="n">P2</span>系统化 &gt; 临场发挥 · 流程优先于猜测</div>
+        <div class="p-fix"><span class="t">对治的模型缺陷</span>无状态：换个会话就失忆。流程是最可靠的外部记忆。</div>
+      </div>
+      <div class="phil">
+        <div class="p-rule"><span class="n">P3</span>复杂度削减 · YAGNI / DRY · 简单是首要目标</div>
+        <div class="p-fix"><span class="t">对治的模型缺陷</span>表演欲：爱堆砌「看起来很专业」的多余抽象。</div>
+      </div>
+      <div class="phil">
+        <div class="p-rule"><span class="n">P4</span>证据 &gt; 声明 · 先验证，再宣称成功</div>
+        <div class="p-fix"><span class="t">对治的模型缺陷</span>会说谎：verification-before-completion 要求先跑命令看到输出。</div>
+      </div>
+    </div>
+    <div class="insight-grid">
+      <div class="insight">
+        <h4>① 上下文经济学</h4>
+        <p>subagent 隔离让主会话只装「结论」不装「过程」——绕开 context rot，靠架构而非手动 /compact 解决问题。</p>
+      </div>
+      <div class="insight">
+        <h4>② 新鲜视角</h4>
+        <p>每个任务、每次评审都是零包袱的新实例。评审者不知道实现者怎么想的——正好避免「自己查自己」的确认偏误。</p>
+      </div>
+      <div class="insight">
+        <h4>③ 计划即合同</h4>
+        <p>设计文档与计划文件都进 git，人审过才开工。事后可追溯、可回滚、可交给任何零上下文的执行者。</p>
+      </div>
+    </div>
+  </div></section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="fin">
+      Superpowers 的本质，是把 20 年传统软件工程的最佳实践——<b>spec 先行、worktree 隔离、任务拆解、TDD、code review、CI 纪律</b>——
+      翻译成 LLM 能严格执行的 markdown 流程。它火起来不是因为发明了新东西，而是证明了一件事：
+      <b>AI 时代最大的提效不是让模型更聪明，而是给聪明但没耐心的模型装上一套不厌其烦的流程纪律。</b>
+    </p>
+    <div class="links">
+      <a href="https://github.com/obra/superpowers" target="_blank" rel="noopener">github.com/obra/superpowers</a>
+      <a href="https://blog.fsck.com/2025/10/09/superpowers/" target="_blank" rel="noopener">作者发布博文</a>
+      <span style="color:var(--faint)">Claude Code 安装：/plugin install superpowers@claude-plugins-official</span>
+    </div>
+    <p class="tiny">DATA: 2026-11-23 · ★324.3k / FORKS 28.8k · MIT LICENSE · 本页由 executing-plans 流程现场构建（dogfooding）</p>
+  </div>
+</footer>
+
+<script>
+/* 滚动进度条 + 侧边导航高亮 + 入场动效 */
+(function(){
+  const bar = document.getElementById('progress');
+  const navLinks = document.querySelectorAll('#side-nav a');
+  const tracked = ['step-1','step-2','step-3','step-4','step-5','step-6','step-7','philosophy']
+    .map(id => document.getElementById(id));
+
+  function onScroll(){
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+
+    let current = null;
+    for (const s of tracked){
+      if (s && s.getBoundingClientRect().top <= 140) current = s.id;
+    }
+    navLinks.forEach(a => {
+      const key = a.dataset.step;
+      const active = current && (
+        current === 'philosophy' ? key === 'p' : current.replace('step-','') === key
+      );
+      a.classList.toggle('active', !!active);
+    });
+  }
+  document.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
