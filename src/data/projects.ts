@@ -11,13 +11,8 @@ export const PROJECTS: Project[] = [
     url: "https://github.com/OceanOver/Tomechat",
   },
   {
-    title: "DjangoTodo",
-    desc: "Django REST Framework Todo demo（Docker Compose 部署）",
-    url: "https://github.com/OceanOver/DjangoTodo",
-  },
-  {
-    title: "ReactTodo",
-    desc: "React + TypeScript + UmiJS Todo demo",
-    url: "https://github.com/OceanOver/ReactTodo",
+    title: "TomeCal",
+    desc: "日历优先的 SaaS 应用：对话式 AI 创建日程与任务，CalDAV 同步、通知引擎、Creem 订阅计费",
+    url: "https://github.com/OceanOver/TomeCal",
   },
 ];

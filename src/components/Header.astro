@@ -122,6 +122,14 @@ const isActive = (path: string) => {
             </li>
           )
         }
+        <li class="col-span-2">
+          <a
+            href="/superpowers/"
+            class:list={{ "active-nav": isActive("/superpowers") }}
+          >
+            Superpowers
+          </a>
+        </li>
         {
           features.search !== false && (
             <li class="col-span-1 flex items-center justify-center">
