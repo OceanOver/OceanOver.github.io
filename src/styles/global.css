@@ -36,3 +36,11 @@
 :target {
   scroll-margin-block: 1rem;
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+article :is(h2, h3, h4) {
+  scroll-margin-top: 4rem;
+}
