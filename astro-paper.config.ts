@@ -29,7 +29,7 @@ export default defineAstroPaperConfig({
     search: "pagefind",
   },
   socials: [
-    { name: "github", url: "https://github.com/OceanOver" },
+    { name: "github", url: "https://github.com/OceanOver", linkTitle: "GitHub" },
   ],
   shareLinks: [
     { name: "whatsapp", url: "https://wa.me/?text=" },

@@ -24,6 +24,39 @@ const backUrl = config.features.showBackButton
 
 const pagefindBundlePath = getAssetPath("pagefind/");
 
+// Strings for the Pagefind UI on this page (keys follow @pagefind/default-ui's
+// translations schema). Defined here because Pagefind strings are page-scoped
+// and the site is zh-CN only.
+const pagefindTranslations = {
+  language: "zh-CN",
+  placeholder: "搜索文章…",
+  clear_search: "清除",
+  load_more: "加载更多结果",
+  search_label: "站内搜索",
+  filters_label: "筛选",
+  zero_results: "没有找到与「[SEARCH_TERM]」相关的结果",
+  many_results: "「[SEARCH_TERM]」共 [COUNT] 条结果",
+  one_result: "「[SEARCH_TERM]」共 [COUNT] 条结果",
+  total_zero_results: "没有找到结果",
+  total_one_result: "共 [COUNT] 条结果",
+  total_many_results: "共 [COUNT] 条结果",
+  alt_search:
+    "没有找到与「[SEARCH_TERM]」相关的结果，已改为显示「[DIFFERENT_TERM]」的结果",
+  search_suggestion: "没有找到与「[SEARCH_TERM]」相关的结果，试试这些关键词：",
+  searching: "正在搜索…",
+  results_label: "搜索结果",
+  keyboard_navigate: "切换",
+  keyboard_select: "选择",
+  keyboard_clear: "清除",
+  keyboard_close: "关闭",
+  keyboard_search: "搜索",
+  error_search: "搜索失败",
+  filter_selected_one: "已选 [COUNT] 项",
+  filter_selected_many: "已选 [COUNT] 项",
+  input_hint: "输入关键词后，结果会即时出现",
+  loading: "加载中",
+};
+
 const t = useTranslations(locale);
 ---
 
@@ -38,6 +71,7 @@ const t = useTranslations(locale);
       transition:persist
       data-backurl={backUrl}
       data-bundle-path={pagefindBundlePath}
+      data-translations={JSON.stringify(pagefindTranslations)}
     >
     </div>
   </Main>
@@ -74,11 +108,15 @@ const t = useTranslations(locale);
       }
 
       // Init pagefind ui
+      const translations = JSON.parse(
+        pageFindSearch?.dataset?.translations ?? "{}"
+      );
       const search = new PagefindUI({
         element: "#pagefind-search",
         bundlePath,
         showImages: false,
         showSubResults: true,
+        translations,
         processTerm: function (term: string) {
           params.set("q", term); // Update the `q` parameter in the URL
           history.replaceState(history.state, "", "?" + params.toString()); // Push the new URL without reloading

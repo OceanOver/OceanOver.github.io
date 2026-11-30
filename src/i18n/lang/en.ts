@@ -31,6 +31,7 @@ export default {
     socialLinks: "Social Links",
     featured: "Featured",
     recentPosts: "Recent Posts",
+    projects: "Projects",
     allPosts: "All Posts",
   },
   footer: {
