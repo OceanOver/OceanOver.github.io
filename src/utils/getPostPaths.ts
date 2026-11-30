@@ -31,7 +31,7 @@ function getPostSlugPath(id: string, filePath: string | undefined): string {
 /**
  * Returns the slug-only path for use as a route param in `getStaticPaths`.
  * No base prefix, no locale — Astro handles those at a higher level.
- * e.g. `/examples/my-post`
+ * e.g. `/nested/my-post`
  */
 export function getPostSlug(id: string, filePath: string | undefined): string {
   return `/${getPostSlugPath(id, filePath)}`;
