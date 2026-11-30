@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 permissions:
   contents: read
   pages: write
@@ -20,6 +24,8 @@ jobs:
         uses: withastro/action@v3
         with:
           node-version: 22
+      - name: Lint
+        run: npm run lint
 
   deploy:
     needs: build

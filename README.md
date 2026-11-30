@@ -27,3 +27,5 @@ npm run build   # 构建到 dist/
 ## 部署
 
 推送到 `main` 分支后，GitHub Actions（`.github/workflows/deploy.yml`）会自动构建并部署到 GitHub Pages。
+
+> 首次部署前需设置一次：仓库 Settings → Pages → Source 选择 "GitHub Actions"。
