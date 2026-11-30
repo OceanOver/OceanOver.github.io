@@ -1,0 +1,84 @@
+---
+type Heading = { depth: number; slug: string; text: string };
+
+type Props = {
+  headings: Heading[];
+};
+
+const { headings = [] } = Astro.props;
+const tocItems = headings.filter(h => h.depth >= 2 && h.depth <= 3);
+const hasToc = tocItems.length > 0;
+---
+
+{
+  hasToc && (
+    <nav
+      aria-label="目录"
+      data-pagefind-ignore
+      class="fixed top-24 left-[calc(50%+25rem)] hidden w-56 max-h-[70vh] overflow-y-auto xl:block"
+    >
+      <p class="mb-2 text-sm font-semibold">目录</p>
+      <ul class="space-y-1 text-sm">
+        {tocItems.map(h => (
+          <li>
+            <a
+              href={`#${h.slug}`}
+              data-toc-link={h.slug}
+              class:list={[
+                "block truncate py-0.5 no-underline transition-colors text-muted-foreground hover:text-foreground",
+                h.depth === 3 && "ps-4",
+              ]}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+{
+  hasToc && (
+    <details class="mb-6 xl:hidden">
+      <summary class="cursor-pointer text-accent font-semibold">目录</summary>
+      <ul class="mt-2 space-y-1 text-sm">
+        {tocItems.map(h => (
+          <li>
+            <a href={`#${h.slug}`} class="no-underline hover:underline">
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+<script>
+  const links = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")
+  );
+  if (links.length > 0) {
+    const setActive = (slug: string) => {
+      for (const link of links) {
+        const active = link.dataset.tocLink === slug;
+        link.classList.toggle("text-accent", active);
+        link.classList.toggle("font-semibold", active);
+        link.classList.toggle("text-muted-foreground", !active);
+      }
+    };
+    const headingEls = links
+      .map(link => document.getElementById(link.dataset.tocLink ?? ""))
+      .filter((el): el is HTMLElement => el !== null);
+    const observer = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: "-80px 0px -70% 0px" }
+    );
+    headingEls.forEach(el => observer.observe(el));
+  }
+</script>
