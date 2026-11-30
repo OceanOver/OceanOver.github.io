@@ -108,9 +108,12 @@ const t = useTranslations(locale);
       }
 
       // Init pagefind ui
-      const translations = JSON.parse(
-        pageFindSearch?.dataset?.translations ?? "{}"
-      );
+      let translations: Record<string, string> = {};
+      try {
+        translations = JSON.parse(pageFindSearch.dataset.translations ?? "{}");
+      } catch {
+        // Malformed translations data — fall back to Pagefind's English defaults.
+      }
       const search = new PagefindUI({
         element: "#pagefind-search",
         bundlePath,
