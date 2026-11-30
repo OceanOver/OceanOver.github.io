@@ -2,7 +2,6 @@
 title: "Async/Await 优雅的异步代码"
 description: "JavaScript的异步编程方式有效提高了应用性能；但有时候使用回调函数来组织代码往往会导致代码难以阅读。Promise让我们告别回调函数，可以将嵌套的回调函数展平，写出更优雅的异步代码；在实践过程中，却发现Promi…"
 pubDatetime: 2017-04-08T18:14:54+08:00
-slug: "async-await-elegant-async"
 tags: [ "JavaScript", "Promise" ]
 draft: false
 ---

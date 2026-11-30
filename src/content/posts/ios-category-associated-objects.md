@@ -2,7 +2,6 @@
 title: "iOS中category添加属性"
 description: "我们知道，使用Category可以很方便地为现有的类增加方法，但却无法直接增加实例变量。不过从Mac OS X v10.6开始，系统提供了Associative…"
 pubDatetime: 2015-10-07T16:15:39+08:00
-slug: "ios-category-associated-objects"
 tags: [ "runtime", "基础+" ]
 draft: false
 ---

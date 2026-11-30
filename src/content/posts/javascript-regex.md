@@ -2,7 +2,6 @@
 title: "JavaScript 学习之正则篇"
 description: "正则表达式可以极大的提高复杂文本分析的效率，快速匹配出复杂的字符串。 - RegExp对象的构造函数 当正则表达式使用 \"g\" 标志时，可以多次执行 exec…"
 pubDatetime: 2017-01-07T11:40:16+08:00
-slug: "javascript-regex"
 tags: [ "JavaScript" ]
 draft: false
 ---

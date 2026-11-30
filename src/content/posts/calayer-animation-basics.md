@@ -2,7 +2,6 @@
 title: "动画基础之CALayer"
 description: "之所以介绍CALayer，是因为CALayer是深入了解iOS动画开发的重要基础内容。CALayer包含在QuartzCore框架中，这是一个跨平台的框架，既可以用在iOS中又可以用在Mac OS X中。在使用Core…"
 pubDatetime: 2015-09-28T19:33:11+08:00
-slug: "calayer-animation-basics"
 tags: [ "动画", "基础" ]
 draft: false
 ---

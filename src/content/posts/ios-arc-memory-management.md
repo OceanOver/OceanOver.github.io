@@ -2,7 +2,6 @@
 title: "iOS开发ARC内存管理"
 description: "ARC 内存管理 在了解ARC之前，先了解OC内存管理里面的 对象生命周期 、 引用计数 、 对象所有权 ，（自行查阅相关资料） 本文简单介绍iOS开发中ARC(Automatic Reference…"
 pubDatetime: 2015-09-19T21:43:52+08:00
-slug: "ios-arc-memory-management"
 tags: [ "内存", "基础" ]
 draft: false
 ---

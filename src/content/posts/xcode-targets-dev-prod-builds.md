@@ -2,7 +2,6 @@
 title: "如何使用Xcode的Targets来管理开发和生产构建"
 description: "原文： How to Use Xcode Targets to Manage Development and Production Builds 参加CocoaChina翻译活动时所译"
 pubDatetime: 2016-04-10T10:43:32+08:00
-slug: "xcode-targets-dev-prod-builds"
 tags: [ "翻译", "技巧" ]
 draft: false
 ---

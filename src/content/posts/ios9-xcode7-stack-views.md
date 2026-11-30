@@ -2,7 +2,6 @@
 title: "iOS9和Xcode7中 Stack Views 介绍"
 description: "原文：An Introduction to Stack Views in iOS 9 and Xcode 7…"
 pubDatetime: 2016-04-23T11:56:14+08:00
-slug: "ios9-xcode7-stack-views"
 tags: [ "翻译", "布局" ]
 draft: false
 ---

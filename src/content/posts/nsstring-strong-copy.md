@@ -2,7 +2,6 @@
 title: "NSString内存相关特性strong、copy"
 description: "在声明一个NSString属性时，对于其内存相关特性，通常有两种选择( 基于ARC环境 )：strong与copy。大部分的时候NSString的属性都是copy，那copy与strong的情况下到底有什么区别呢？"
 pubDatetime: 2015-09-20T21:55:29+08:00
-slug: "nsstring-strong-copy"
 tags: [ "NSString", "内存" ]
 draft: false
 ---

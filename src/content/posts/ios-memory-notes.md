@@ -2,7 +2,6 @@
 title: "从iOS的内存说起"
 description: "当启动一个app程序，系统会把开启的那个app程序从ROM里面拷贝到内存（RAM） RAM的访问速度要远高内存卡(Flash)或ROM ，然后从内存里面执行。 - 栈区 （stack）—…"
 pubDatetime: 2015-09-19T16:30:22+08:00
-slug: "ios-memory-notes"
 tags: [ "内存" ]
 draft: false
 ---

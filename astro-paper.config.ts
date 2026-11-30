@@ -7,7 +7,6 @@ export default defineAstroPaperConfig({
     description: "AI 应用开发者 · LangChain / RAG / 全栈 —— 记录学习与项目",
     author: "OceanOver",
     profile: "https://github.com/OceanOver",
-    ogImage: "default-og.jpg",
     lang: "zh-CN",
     timezone: "Asia/Shanghai",
     dir: "ltr",

@@ -2,7 +2,6 @@
 title: "Promise学习之bluebird(基础篇)"
 description: "bluebird是一个第三方的Promise实现，除了Promise对象中的方法外，bluebird还有很多扩展方法。如，可以通过.spread()展开结构集、可以通过Promise.promisify()方法将一个No…"
 pubDatetime: 2017-01-07T11:31:26+08:00
-slug: "promise-bluebird-basics"
 tags: [ "JavaScript", "Promise" ]
 draft: false
 ---

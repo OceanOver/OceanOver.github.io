@@ -2,7 +2,6 @@
 title: "react学习之组件生命周期"
 description: "React组件的生命周期分为：创建期、存在期、销毁&清理期，对应组件生命周期里的三个状态： Mounting：已插入真实 DOM Updating：正在被重新渲染 Unmounting：已移出真实 DOM"
 pubDatetime: 2016-11-03T11:51:18+08:00
-slug: "react-component-lifecycle"
 tags: [ "React" ]
 draft: false
 ---

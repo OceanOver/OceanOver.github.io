@@ -2,7 +2,6 @@
 title: "ES6函数拓展 - 箭头函数"
 description: "ES6允许使用“箭头”（= ）定义函数，且总是匿名函数。 例如以下箭头函数: 等价于: 如果箭头函数的代码块部分多于一条语句，就要使用大括号将它们括起来，并且使用return语句返回。"
 pubDatetime: 2017-01-07T11:35:16+08:00
-slug: "es6-arrow-functions"
 tags: [ "JavaScript", "ES6" ]
 draft: false
 ---
