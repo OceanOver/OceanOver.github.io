@@ -1,0 +1,36 @@
+---
+import { PROJECTS } from "@/data/projects";
+
+type Props = {
+  bordered?: boolean;
+};
+
+const { bordered = false } = Astro.props;
+---
+
+<section
+  id="projects"
+  class:list={["pt-12 pb-6", { "border-border border-b": bordered }]}
+>
+  <h2 class="text-2xl font-semibold tracking-wide">精选项目</h2>
+  <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      PROJECTS.map(project => (
+        <li class="h-full">
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class:list={[
+              "group flex h-full flex-col gap-2 rounded-md border p-4",
+              "hover:border-accent",
+            ]}
+          >
+            <span class="text-lg font-medium">{project.title}</span>
+            <span class="text-muted-foreground text-sm">{project.desc}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

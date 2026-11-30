@@ -9,6 +9,7 @@ import Footer from "@/components/Footer.astro";
 import Socials from "@/components/Socials.astro";
 import Card from "@/components/Card.astro";
 import LinkButton from "@/components/LinkButton.astro";
+import Projects from "@/components/Projects.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
@@ -62,9 +63,9 @@ const homePath = getRelativeLocaleUrl(locale, "");
         Read the blog posts or check
         <LinkButton
           class="hover:text-accent underline decoration-dashed underline-offset-4"
-          href="https://github.com/satnaing/astro-paper#readme"
+          href="https://github.com/OceanOver"
         >
-          README
+          GitHub
         </LinkButton> for more info.
       </p>
       {
@@ -78,6 +79,8 @@ const homePath = getRelativeLocaleUrl(locale, "");
         )
       }
     </section>
+
+    <Projects bordered={featuredPosts.length > 0 || recentPosts.length > 0} />
 
     {
       featuredPosts.length > 0 && (
