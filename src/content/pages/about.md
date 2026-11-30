@@ -1,37 +1,22 @@
 ---
-title: "About"
-description: "A bit about me and this blog."
+title: "关于"
+description: "关于 OceanOver：从 iOS 开发到 React / Node 全栈，再到 AI 应用开发。"
 ---
 
-AstroPaper is a minimal, accessible and SEO-friendly blog theme built with [Astro](https://astro.build/) and [Tailwind CSS](https://tailwindcss.com/).
+我是 OceanOver，一名开发者。从 iOS 开发起步，写过几年 Swift 和 Objective-C；后来转向 React / Node 全栈开发；现在专注 AI 应用开发，主要围绕 LangChain、RAG 和向量检索，做一些从后端到前端的完整应用实践。
 
-![Astro Paper](@/assets/images/astropaper-og.jpg)
+这个博客用来记录学习笔记和项目过程，也会整理一些踩坑与解决方案。
 
-AstroPaper provides a solid foundation for blogs, or even portfolios\_ with full markdown support, built-in dark mode, and a clean layout that works out-of-the-box.
+## 技术栈
 
-The blog posts in this theme also serve as guides, docs or example articles\_ making AstroPaper a flexible starting point for your next content-driven site.
+- Swift / Objective-C
+- React / TypeScript
+- Python / FastAPI
+- LangChain
+- Docker
 
-## Features
+## 项目与链接
 
-AstroPaper comes with a set of useful features that make content publishing easy and effective:
-
-- SEO-friendly
-- Fast performance
-- Light & dark mode
-- Highly customizable
-- Organizable blog posts
-- Responsive & accessible
-- Static search with [PageFind](https://pagefind.app/)
-- Automatic social image generation
-
-and so much more.
-
-## Show your support
-
-If you like [AstroPaper](https://github.com/satnaing/astro-paper), consider giving it a star ⭐️.
-
-Found a bug 🐛 or have an improvement ✨ in mind? Feel free to open an [issue](https://github.com/satnaing/astro-paper/issues), submit a [pull request](https://github.com/satnaing/astro-paper/pulls) or start a [discussion](https://github.com/satnaing/astro-paper/discussions).
-
-If you find this theme helpful, you can also [sponsor me on GitHub](https://github.com/sponsors/satnaing) or [buy me a coffee](https://buymeacoffee.com/satnaing) to show your support — every penny counts.
-
-Kyay zuu! 🙏🏼
+- [Tomechat](https://github.com/OceanOver/Tomechat)：基于 LangChain 的 RAG 知识库问答应用
+- GitHub：[github.com/OceanOver](https://github.com/OceanOver)
+- 博客：[oceanover.github.io](https://oceanover.github.io)
