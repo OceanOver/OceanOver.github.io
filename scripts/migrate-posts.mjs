@@ -94,7 +94,7 @@ function rewriteImages(body, slug) {
   body = body.replace(/(<img\s[^>]*?src=)(["'])([^"']+)\2/gi,
     (m, lead, quote, src) => `${lead}${quote}${mapSrc(src)}${quote}`)
   body = body.replace(/!\[([^\]]*)\]\(\s*([^)\s]+)(?:\s+"[^"]*")?\s*\)/g,
-    (m, alt, src) => `![${alt}](${mapSrc(src)})`)
+    (_m, alt, src) => `![${alt}](${mapSrc(src)})`)
   return body
 }
 
