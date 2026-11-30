@@ -13,6 +13,6 @@ export const PROJECTS: Project[] = [
   {
     title: "TomeCal",
     desc: "日历优先的 SaaS 应用：对话式 AI 创建日程与任务，CalDAV 同步、通知引擎、Creem 订阅计费",
-    url: "https://github.com/OceanOver/TomeCal",
+    url: "https://tomecal.cc/",
   },
 ];
