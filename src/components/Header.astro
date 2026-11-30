@@ -3,6 +3,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import IconUnderline from "@/assets/icons/IconUnderline.svg";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconArchive from "@/assets/icons/IconArchive.svg";
+import IconBolt from "@/assets/icons/IconBolt.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import IconSearch from "@/assets/icons/IconSearch.svg";
 import IconMoon from "@/assets/icons/IconMoon.svg";
@@ -123,12 +124,24 @@ const isActive = (path: string) => {
           )
         }
         <li class="col-span-2">
-          <a
+          <LinkButton
             href="/superpowers/"
-            class:list={{ "active-nav": isActive("/superpowers") }}
+            class:list={[
+              "focus-outline flex size-full justify-center p-3 sm:relative sm:size-8 sm:p-0",
+              { "active-nav": isActive("/superpowers") },
+            ]}
+            title="Superpowers"
+            aria-label="Superpowers"
           >
-            Superpowers
-          </a>
+            <IconBolt class="hidden sm:absolute sm:top-1/2 sm:left-1/2 sm:block sm:size-6 sm:-translate-x-1/2 sm:-translate-y-1/2" />
+            <span class="sm:sr-only">Superpowers</span>
+            {isActive("/superpowers") && (
+              <IconUnderline
+                aria-hidden="true"
+                class="scale-125 max-sm:hidden sm:absolute sm:bottom-0 sm:w-6"
+              />
+            )}
+          </LinkButton>
         </li>
         {
           features.search !== false && (

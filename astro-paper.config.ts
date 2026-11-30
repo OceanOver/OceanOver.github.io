@@ -4,7 +4,7 @@ export default defineAstroPaperConfig({
   site: {
     url: "https://oceanover.github.io",
     title: "OceanOver",
-    description: "AI 应用开发者 · LangChain / RAG / 全栈 —— 记录学习与项目",
+    description: "全栈开发者 · AI 应用 / LangChain / RAG —— 记录学习与项目",
     author: "OceanOver",
     profile: "https://github.com/OceanOver",
     lang: "zh-CN",
