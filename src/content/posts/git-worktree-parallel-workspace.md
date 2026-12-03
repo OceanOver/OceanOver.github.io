@@ -1,6 +1,6 @@
 ---
 title: "Git worktree:一个仓库,开几个工作台"
-description: "分支切来切去,stash 和重装依赖把心流切碎。worktree 把仓库和工作区解耦:一份 .git,挂出多个目录,每条分支各占一个,cd 一下就是切分支。这篇讲清楚它是什么、磁盘上长什么样、我常用它做哪几件事,以及几个坑。"
+description: "分支切来切去,stash 和重装依赖打断节奏。worktree 把仓库和工作区解耦:一份 .git,挂出多个目录,每条分支各占一个,cd 一下就是切分支。这篇讲清楚它是什么、磁盘上长什么样、我常用它做哪几件事,以及几个坑。"
 pubDatetime: 2026-12-01T12:00:00+08:00
 tags: [ "Git", "工程实践", "命令行" ]
 draft: false
@@ -10,13 +10,13 @@ draft: false
 
 我以前的土办法是把仓库重新 clone 一份出来,改个名接着用。能用,但两份历史,fetch 要跑两次,同步的时候还得互相追。
 
-其实 git 早就内置了正解:worktree。之前[拆解 Superpowers](/posts/superpowers-seven-loop/) 时提过一嘴,它把 worktree 当作 agent 并行开发的标配。这篇把它掰开讲清楚。
+其实 git 早就内置了正解:worktree。之前[拆解 Superpowers](/posts/superpowers-seven-loop/) 时提过一嘴,它把 worktree 当作 agent 并行开发的标配。
 
 ## worktree 是什么
 
 一句话:一个仓库,多个工作目录。
 
-传统模式里,"仓库"和"工作区"是捆死的:一个 `.git` 配一个目录,目录里同一时刻只能检出一条分支,想换分支就得在这个目录里做切换。worktree 把两者解耦:`.git` 还是唯一一份,工作区可以挂好几个,每个目录检出一条不同的分支:
+传统模式里,"仓库"和"工作区"是捆死的:一个 `.git` 配一个目录,目录里同一时刻只能检出一条分支,想换分支就得在这个目录里做切换。worktree 把这两件事拆开:`.git` 还是唯一一份,工作区可以挂好几个,每个目录检出一条不同的分支:
 
 <img src="/assets/posts/git-worktree-parallel-workspace/worktree-single-vs-multi.png" width="800" height="548" align=center />
 
@@ -78,6 +78,6 @@ $ git worktree list
 
 ## 什么时候不用
 
-活儿小,几分钟就完事,`stash` 一下或者随手 commit 到 WIP 分支更快。worktree 的价值随任务时长和并行度增长:任务要跑半小时以上,或者你需要同时踩住两条分支,它才开始回本。
+活儿小,几分钟就完事,`stash` 一下或者随手 commit 到 WIP 分支更快。任务要跑半小时以上,或者你需要同时踩住两条分支,它才划算。
 
 我的判断标准就一条:接下来要切分支吗?要,而且切走之后还想回来,就开个 worktree。

@@ -65,7 +65,7 @@ RESEARCH → PLAN → EXECUTE → REVIEW → SHIP,全是传统软件工程的标
 
 ## 05 TDD:铁律
 
-`test-driven-development` 对治的是 LLM 最危险的缺陷:**自信地报告没验证过的成功**。"我已经做完了"毫无价值,测试绿了才算数。
+`test-driven-development` 针对的是 LLM 最危险的缺陷:**自信地报告没验证过的成功**。"我已经做完了"毫无价值,测试绿了才算数。
 
 <img src="/assets/posts/superpowers-seven-loop/superpowers-tdd.png" width="800" height="485" align=center />
 
@@ -100,11 +100,7 @@ RESEARCH → PLAN → EXECUTE → REVIEW → SHIP,全是传统软件工程的标
 | 复杂度削减,YAGNI / DRY | 表演欲:爱堆砌"看起来很专业"的多余抽象 |
 | 证据大于声明,先验证再宣称 | 会说谎:verification-before-completion 要求先跑命令看到输出 |
 
-架构层面还有三个杠杆:
-
-**上下文经济学**:subagent 隔离让主会话只装结论不装过程,绕开 context rot。
-
-**新鲜视角**:每个任务、每次评审都是零包袱的新实例,评审者天然没有"作者滤镜"。
+架构层面还有一个杠杆:
 
 **计划即合同**:设计文档与计划文件都进 git,人审过才开工,事后可追溯、可回滚,也能交给任何零上下文的执行者。
 
